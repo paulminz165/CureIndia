@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PairedSteps — Clubfoot Treatment Platform</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#E8E6E2;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+:root{
+  --pri:#B85042;--pri-light:#F5EDED;--pri-dark:#8C3A2F;
+  --grn:#2C8C5A;--grn-light:#E8F5EE;--grn-dark:#1A5C3A;
+  --navy:#1A1A2E;--navy-light:#2D2D4A;
+  --warn:#E8A838;--warn-light:#FFF8EB;
+  --danger:#D04040;
+  --bg:#F7F5F2;--card:#FFFFFF;--muted:#7A7A8A;--border:#E8E6E2;
+  --text:#1A1A2E;--text-sec:#5A5A6A;
+  --radius:16px;--radius-sm:10px;--radius-xs:6px;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.12);
+}
+
+/* Phone frame */
+.phone{width:390px;height:844px;background:var(--bg);border-radius:44px;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3),0 0 0 2px #333,inset 0 0 0 1px rgba(255,255,255,0.1)}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:160px;height:34px;background:#000;border-radius:0 0 24px 24px;z-index:999}
+.phone-home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:140px;height:5px;background:rgba(0,0,0,0.2);border-radius:3px;z-index:999}
+
+/* Screens */
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:20px}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.screen.slide-left{transform:translateX(-30px);opacity:0}
+
+/* Status bar */
+.status-bar{height:54px;padding:14px 24px 0;display:flex;justify-content:space-between;font-size:14px;font-weight:600;flex-shrink:0}
+.status-bar.dark{color:#fff}
+
+/* Header */
+.header{padding:8px 20px 12px;display:flex;align-items:center;gap:14px}
+.header h1{font-size:20px;font-weight:700}
+.header-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.back-btn{width:36px;height:36px;border-radius:12px;border:none;background:var(--card);box-shadow:var(--shadow);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.2s}
+.back-btn:hover{background:var(--pri-light)}
+
+/* Card */
+.card{margin:0 20px 12px;background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card-sm{padding:14px 16px}
+
+/* Form */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.form-input{width:100%;padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--card);outline:none;transition:.2s;font-family:inherit}
+.form-input:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(184,80,66,0.1)}
+select.form-input{appearance:auto}
+textarea.form-input{resize:vertical;font-family:inherit}
+
+/* Bottom nav */
+.bottom-nav{position:sticky;bottom:0;left:0;width:100%;background:var(--card);border-top:1px solid var(--border);display:flex;padding:6px 0 24px;z-index:100}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:none;background:none;font-size:10px;color:var(--muted);cursor:pointer;padding:6px 0;transition:.2s}
+.nav-item.active{color:var(--pri)}
+.nav-item svg{width:22px;height:22px}
+.nav-badge{position:relative}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--danger);position:absolute;top:0;right:-2px}
+
+/* Splash */
+.splash-screen{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 50%,var(--pri-dark) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center}
+.splash-logo svg{width:72px;height:72px;filter:drop-shadow(0 4px 12px rgba(184,80,66,0.4))}
+.splash-title{font-size:34px;font-weight:800;color:#fff;margin-top:16px;letter-spacing:-0.5px}
+.splash-sub{font-size:14px;color:rgba(255,255,255,0.7);line-height:1.6;margin-top:10px;max-width:300px}
+.splash-btn{margin-top:32px;padding:16px 48px;border:none;border-radius:30px;background:#fff;color:var(--navy);font-size:16px;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.splash-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,0.3)}
+.splash-pills{display:flex;gap:8px;margin-top:24px}
+.splash-pill{padding:6px 14px;border-radius:20px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8);font-size:12px;font-weight:500}
+
+/* Login */
+.login-screen{background:var(--bg)}
+.login-hero{background:linear-gradient(135deg,var(--navy),var(--navy-light));padding:60px 30px 40px;color:#fff;text-align:center;border-radius:0 0 32px 32px}
+.login-hero h2{font-size:28px;font-weight:700;margin-top:4px}
+.login-hero p{font-size:14px;opacity:0.7;margin-top:6px}
+.login-form{padding:28px 24px}
+.login-btn{width:100%;padding:16px;border:none;border-radius:var(--radius-sm);background:var(--pri);color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px;transition:.2s}
+.login-btn:hover{background:var(--pri-dark)}
+.role-select{display:flex;gap:10px;margin-bottom:20px}
+.role-btn{flex:1;padding:14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--card);cursor:pointer;text-align:center;transition:.2s;font-size:13px;font-weight:500}
+.role-btn.active{border-color:var(--pri);background:var(--pri-light);color:var(--pri)}
+.role-icon{font-size:24px;display:block;margin-bottom:4px}
+
+/* Logout button */
+.logout-btn{position:absolute;top:52px;right:16px;z-index:200;padding:6px 14px;border:1.5px solid var(--border);border-radius:20px;background:var(--card);font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;display:flex;align-items:center;gap:4px;box-shadow:var(--shadow)}
+.logout-btn:hover{border-color:var(--danger);color:var(--danger);background:#fff5f5}
+
+/* Dashboard */
+.dash-greeting{padding:0 20px 4px}
+.dash-greeting h2{font-size:24px;font-weight:700}
+.dash-greeting p{font-size:13px;color:var(--muted);margin-top:2px}
+.progress-ring{margin:0 20px 14px;background:linear-gradient(135deg,var(--grn-dark),var(--grn));border-radius:var(--radius);padding:20px;color:#fff;display:flex;align-items:center;gap:20px}
+.ring-visual{position:relative;width:90px;height:90px;flex-shrink:0}
+.ring-visual svg{transform:rotate(-90deg)}
+.ring-visual .ring-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px;font-weight:800}
+.ring-info h3{font-size:16px;font-weight:600;margin-bottom:4px}
+.ring-info p{font-size:12px;opacity:0.8;line-height:1.4}
+
+.streak-row{display:flex;gap:6px;margin:14px 20px;overflow-x:auto;padding-bottom:4px}
+.streak-day{width:40px;height:50px;border-radius:var(--radius-xs);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:600;flex-shrink:0}
+.streak-day.done{background:var(--grn-light);color:var(--grn)}
+.streak-day.missed{background:#FFE8E8;color:var(--danger)}
+.streak-day.today{background:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(184,80,66,0.3)}
+.streak-day.future{background:#F0F0F0;color:#bbb}
+.streak-icon{font-size:16px}
+
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 20px 14px}
+.action-card{background:var(--card);border-radius:var(--radius-sm);padding:16px;box-shadow:var(--shadow);cursor:pointer;transition:.2s;border:none;text-align:left;width:100%}
+.action-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.action-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.action-card h4{font-size:13px;font-weight:600;margin-bottom:2px}
+.action-card p{font-size:11px;color:var(--muted);line-height:1.3}
+
+.alert-banner{margin:0 20px 14px;padding:14px 16px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:12px;cursor:pointer;animation:alert-pulse 2s ease-in-out infinite}
+.alert-banner.warn{background:var(--warn-light);border:1px solid var(--warn)}
+.alert-banner.danger{background:#FFE8E8;border:1px solid #FFAAAA}
+@keyframes alert-pulse{0%,100%{opacity:1}50%{opacity:0.85}}
+.alert-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;animation:blink 1s infinite}
+.alert-dot.warn{background:var(--warn)}
+.alert-dot.danger{background:var(--danger)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.alert-text h4{font-size:13px;font-weight:600}
+.alert-text p{font-size:11px;color:var(--text-sec);margin-top:1px}
+
+/* Photo capture */
+.camera-area{margin:0 20px;height:320px;background:#1A1A1A;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.camera-area::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:200px;height:200px;border:2px dashed rgba(255,255,255,0.3);border-radius:20px}
+.camera-guide{color:rgba(255,255,255,0.5);font-size:13px;margin-top:120px;text-align:center;line-height:1.5}
+.camera-guide strong{color:rgba(255,255,255,0.8)}
+.foot-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:64px;opacity:0.2}
+.capture-btn{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:transparent;margin:20px auto;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;position:relative}
+.capture-btn::after{content:"";width:56px;height:56px;border-radius:50%;background:#fff;transition:.15s}
+.capture-btn:hover::after{background:var(--pri)}
+.capture-btn:active::after{transform:scale(0.9)}
+.capture-tips{margin:14px 20px;padding:14px;background:var(--grn-light);border-radius:var(--radius-sm);font-size:12px;color:var(--grn-dark);line-height:1.5}
+.capture-tips strong{display:block;margin-bottom:4px;font-size:13px}
+.photo-history{margin:14px 20px 100px}
+.photo-history h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.photo-thumb{aspect-ratio:1;border-radius:var(--radius-xs);background:var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;color:var(--muted);gap:2px;position:relative;overflow:hidden}
+.photo-thumb.has-photo{background:linear-gradient(135deg,#E8D5D0,#D4C0B8)}
+.photo-thumb .check{position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--grn);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+.photo-thumb .miss{position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--danger);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+
+/* AI Chat */
+.chat-screen{background:var(--bg);display:flex;flex-direction:column}
+.chat-messages{flex:1;padding:10px 20px 20px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:80px}
+.msg{max-width:85%;padding:12px 16px;border-radius:var(--radius-sm);font-size:14px;line-height:1.5;animation:msg-in .3s ease-out}
+@keyframes msg-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.msg.bot{background:var(--card);box-shadow:var(--shadow);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:var(--pri);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg .bot-name{font-size:11px;font-weight:600;color:var(--pri);margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.msg .bot-name span{font-size:13px}
+.msg .source-tag{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:4px;background:var(--grn-light);color:var(--grn);font-size:10px;font-weight:600}
+.chat-input-area{position:absolute;bottom:0;left:0;width:100%;padding:12px 20px 30px;background:var(--card);border-top:1px solid var(--border);display:flex;gap:10px;align-items:center;z-index:50}
+.chat-input{flex:1;padding:12px 16px;border:1.5px solid var(--border);border-radius:24px;font-size:14px;background:var(--bg);outline:none;font-family:inherit}
+.chat-input:focus{border-color:var(--pri)}
+.chat-send{width:40px;height:40px;border-radius:50%;border:none;background:var(--pri);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.2s}
+.chat-send:hover{background:var(--pri-dark)}
+.quick-qs{display:flex;gap:8px;overflow-x:auto;padding:0 20px 10px;scrollbar-width:none}
+.quick-qs::-webkit-scrollbar{display:none}
+.quick-q{padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);font-size:12px;white-space:nowrap;cursor:pointer;transition:.2s;color:var(--text-sec);flex-shrink:0}
+.quick-q:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-light)}
+
+/* Treatment timeline */
+.timeline{padding:0 20px 100px;position:relative}
+.timeline::before{content:"";position:absolute;top:0;left:39px;width:2px;height:100%;background:var(--border)}
+.tl-item{display:flex;gap:16px;margin-bottom:20px;position:relative}
+.tl-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;margin-top:2px;z-index:1;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+.tl-dot.done{background:var(--grn)}
+.tl-dot.current{background:var(--pri);box-shadow:0 0 0 4px rgba(184,80,66,0.2);animation:pulse-dot 2s infinite}
+.tl-dot.pending{background:var(--border)}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 4px rgba(184,80,66,0.2)}50%{box-shadow:0 0 0 8px rgba(184,80,66,0.1)}}
+.tl-content{background:var(--card);border-radius:var(--radius-sm);padding:14px 16px;box-shadow:var(--shadow);flex:1}
+.tl-content h4{font-size:14px;font-weight:600;margin-bottom:2px}
+.tl-content p{font-size:12px;color:var(--muted);line-height:1.4}
+.tl-content .tl-date{font-size:11px;color:var(--pri);font-weight:600;margin-top:6px}
+.tl-content.active{border-left:3px solid var(--pri)}
+
+/* Hospital switch */
+.hospital-card{margin:0 20px 12px;background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:flex-start;cursor:pointer;transition:.2s;border:2px solid transparent}
+.hospital-card:hover{border-color:var(--pri-light)}
+.hospital-card.current{border-color:var(--grn)}
+.hosp-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.hosp-info{flex:1}
+.hosp-info h4{font-size:14px;font-weight:600}
+.hosp-info p{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.3}
+.hosp-badge{padding:4px 10px;border-radius:12px;font-size:10px;font-weight:600;margin-top:6px;display:inline-block}
+.hosp-badge.active{background:var(--grn-light);color:var(--grn)}
+.hosp-badge.avail{background:var(--pri-light);color:var(--pri)}
+.transfer-box{margin:0 20px 14px;padding:16px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+.transfer-box h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.transfer-box p{font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:12px}
+.transfer-btn{width:100%;padding:14px;border:none;border-radius:var(--radius-sm);background:var(--pri);color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+.transfer-btn:hover{background:var(--pri-dark)}
+
+/* Counselor */
+.patient-alert-card{margin:0 20px 12px;background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border-left:4px solid var(--danger)}
+.patient-alert-card.moderate{border-left-color:var(--warn)}
+.patient-alert-card.low{border-left-color:var(--grn)}
+.pac-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.pac-header h4{font-size:14px;font-weight:600}
+.pac-sev{padding:4px 10px;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase}
+.pac-sev.high{background:#FFE8E8;color:var(--danger)}
+.pac-sev.med{background:var(--warn-light);color:#B8860B}
+.pac-sev.low-sev{background:var(--grn-light);color:var(--grn)}
+.pac-detail{font-size:12px;color:var(--muted);line-height:1.5}
+.pac-detail strong{color:var(--text)}
+.pac-actions{display:flex;gap:8px;margin-top:10px}
+.pac-btn{padding:8px 16px;border-radius:20px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:.2s}
+.pac-btn.call{background:var(--grn);color:#fff}
+.pac-btn.msg{background:var(--grn-light);color:var(--grn)}
+.pac-btn.view{background:var(--pri-light);color:var(--pri)}
+
+/* Detection entry */
+.detect-info{margin:0 20px 16px;padding:16px;background:var(--grn-light);border-radius:var(--radius-sm);font-size:12px;color:var(--grn-dark);line-height:1.5}
+.detect-info strong{display:block;margin-bottom:4px;font-size:13px}
+.detect-form{padding:0 20px 100px}
+.form-row{display:flex;gap:10px}
+.form-row .form-group{flex:1}
+.form-submit{width:100%;padding:16px;border:none;border-radius:var(--radius-sm);background:var(--grn);color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:12px;transition:.2s}
+.form-submit:hover{background:var(--grn-dark)}
+
+/* Section header */
+.section-header{padding:16px 20px 10px;display:flex;justify-content:space-between;align-items:center}
+.section-header h3{font-size:16px;font-weight:700}
+.section-header a,.section-header span.link{font-size:13px;color:var(--pri);text-decoration:none;cursor:pointer}
+.section-header .tag{margin-left:auto}
+
+/* Tabs */
+.tab-bar{display:flex;margin:0 20px 14px;background:var(--card);border-radius:var(--radius-sm);padding:4px;box-shadow:var(--shadow)}
+.tab-item{flex:1;padding:10px;text-align:center;border-radius:var(--radius-xs);font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;border:none;background:none}
+.tab-item.active{background:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(184,80,66,0.3)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Stats row */
+.stats-row{display:flex;gap:10px;margin:0 20px 14px}
+.stat-card{flex:1;background:var(--card);border-radius:var(--radius-sm);padding:14px;box-shadow:var(--shadow);text-align:center}
+.stat-num{font-size:26px;font-weight:800}
+.stat-label{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* Patient list items */
+.patient-row{margin:0 20px 8px;background:var(--card);border-radius:var(--radius-sm);padding:14px 16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;cursor:pointer;transition:.2s}
+.patient-row:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg)}
+.patient-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.patient-row-info{flex:1}
+.patient-row-info h4{font-size:14px;font-weight:600}
+.patient-row-info p{font-size:11px;color:var(--muted);margin-top:2px}
+.patient-status{padding:4px 10px;border-radius:12px;font-size:10px;font-weight:700;flex-shrink:0}
+
+/* Center dashboard specifics */
+.metric-card{margin:0 20px 12px;background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.metric-card h4{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px}
+.bar-chart{display:flex;gap:8px;align-items:flex-end;height:120px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:.5s;min-height:4px}
+.bar-label{font-size:9px;color:var(--muted);font-weight:600}
+
+/* Flow indicator */
+.flow-indicator{margin:0 20px 14px;padding:12px 16px;background:var(--card);border-radius:var(--radius-sm);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text-sec);line-height:1.4}
+.flow-indicator svg{flex-shrink:0;width:20px;height:20px;color:var(--pri)}
+
+/* Misc */
+.spacer{height:100px}
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.tag-green{background:var(--grn-light);color:var(--grn)}
+.tag-red{background:#FFE8E8;color:var(--danger)}
+.tag-orange{background:var(--warn-light);color:#B8860B}
+.divider{height:1px;background:var(--border);margin:12px 0}
+
+/* Success overlay */
+.success-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(44,140,90,0.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:.4s}
+.success-overlay.show{opacity:1;pointer-events:all}
+.success-check{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;animation:check-bounce .5s ease-out}
+@keyframes check-bounce{0%{transform:scale(0)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+.success-overlay h2{color:#fff;font-size:22px;font-weight:700;margin-top:16px}
+.success-overlay p{color:rgba(255,255,255,0.8);font-size:14px;margin-top:6px;text-align:center;max-width:260px}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.anim-delay-1{animation:fadeUp .5s .1s both}
+.anim-delay-2{animation:fadeUp .5s .2s both}
+.anim-delay-3{animation:fadeUp .5s .3s both}
+.anim-delay-4{animation:fadeUp .5s .4s both}
+.anim-delay-5{animation:fadeUp .5s .5s both}
+
+/* Responsive */
+@media(max-width:420px){
+  .phone{width:100vw;height:100vh;border-radius:0;box-shadow:none}
+  body{background:var(--bg)}
+}
+</style>
+</head>
+<body>
+
+<div class="phone" id="app">
+  <div class="phone-notch"></div>
+  <div class="phone-home"></div>
+
+  <!-- ═══════════════════════ SPLASH ═══════════════════════ -->
+  <div class="screen splash-screen active" id="splash">
+    <div class="splash-logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 4C18 4 12 8 10 14C8 20 10 28 16 34L24 44L32 34C38 28 40 20 38 14C36 8 30 4 24 4Z" fill="#B85042" opacity="0.8"/>
+        <path d="M20 18C20 18 22 22 24 22C26 22 28 18 28 18" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="24" cy="28" r="3" fill="white" opacity="0.9"/>
+        <path d="M18 30C18 30 21 34 24 34C27 34 30 30 30 30" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+    </div>
+    <div class="splash-title">PairedSteps</div>
+    <div class="splash-sub">Every step matters. Track, connect, and complete your child's clubfoot treatment journey.</div>
+    <button class="splash-btn" onclick="goTo('login')">Get Started</button>
+    <div class="splash-pills">
+      <span class="splash-pill">Track Daily</span>
+      <span class="splash-pill">AI Assistant</span>
+      <span class="splash-pill">Multi-Center</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ LOGIN ═══════════════════════ -->
+  <div class="screen login-screen" id="login">
+    <div class="login-hero">
+      <div class="status-bar dark"><span>9:41</span><span>🔋</span></div>
+      <h2>Welcome Back</h2>
+      <p>Sign in to continue</p>
+    </div>
+    <div class="login-form">
+      <div style="margin-bottom:20px">
+        <label style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:8px">I am a</label>
+        <div class="role-select">
+          <div class="role-btn active" onclick="selectRole(this,'parent')" id="role-parent"><span class="role-icon">👶</span>Parent</div>
+          <div class="role-btn" onclick="selectRole(this,'counselor')" id="role-counselor"><span class="role-icon">🩺</span>Counselor</div>
+          <div class="role-btn" onclick="selectRole(this,'center')" id="role-center"><span class="role-icon">🏥</span>Center</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Phone / Email</label>
+        <input class="form-input" type="text" id="loginPhone" placeholder="+91 98765 43210" value="+91 98765 43210">
+      </div>
+      <div class="form-group">
+        <label>OTP / Password</label>
+        <input class="form-input" type="password" placeholder="Enter OTP" value="••••••">
+      </div>
+      <button class="login-btn" onclick="handleLogin()">Sign In</button>
+      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted)">New patient? <a style="color:var(--pri);cursor:pointer" onclick="goTo('detection')">Register via Detection Center</a></p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PARENT: DASHBOARD ═══════════════════════ -->
+  <div class="screen" id="parent-dashboard">
+    <div class="status-bar" style="background:var(--bg)"><span>9:41</span><span>🔋</span></div>
+    <button class="logout-btn" onclick="logout()">⏻ Logout</button>
+
+    <div class="dash-greeting anim-delay-1">
+      <h2>Hi, Meera 👋</h2>
+      <p>Arjun's treatment — Day 42 of bracing</p>
+    </div>
+
+    <div class="alert-banner warn anim-delay-2" onclick="goTo('parent-capture')">
+      <div class="alert-dot warn"></div>
+      <div class="alert-text">
+        <h4>Photo reminder</h4>
+        <p>You haven't uploaded today's foot photo yet</p>
+      </div>
+      <span style="font-size:18px">📸</span>
+    </div>
+
+    <div class="progress-ring anim-delay-2">
+      <div class="ring-visual">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="6"/>
+          <circle cx="45" cy="45" r="38" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="239" stroke-dashoffset="96" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-label">60%</div>
+      </div>
+      <div class="ring-info">
+        <h3>Bracing Phase</h3>
+        <p>12 of 20 weeks completed. Keep going — consistency is key!</p>
+      </div>
+    </div>
+
+    <div class="section-header"><h3>This Week</h3><a>View All</a></div>
+    <div class="streak-row anim-delay-3">
+      <div class="streak-day done"><span class="streak-icon">✓</span><span>Mon</span></div>
+      <div class="streak-day done"><span class="streak-icon">✓</span><span>Tue</span></div>
+      <div class="streak-day done"><span class="streak-icon">✓</span><span>Wed</span></div>
+      <div class="streak-day missed"><span class="streak-icon">✗</span><span>Thu</span></div>
+      <div class="streak-day done"><span class="streak-icon">✓</span><span>Fri</span></div>
+      <div class="streak-day today"><span class="streak-icon">📷</span><span>Sat</span></div>
+      <div class="streak-day future"><span class="streak-icon">·</span><span>Sun</span></div>
+    </div>
+
+    <div class="action-grid anim-delay-4">
+      <button class="action-card" onclick="goTo('parent-capture')">
+        <div class="action-icon" style="background:var(--pri-light)">📸</div>
+        <h4>Take Photo</h4>
+        <p>Daily foot photo tracking</p>
+      </button>
+      <button class="action-card" onclick="goTo('parent-chat')">
+        <div class="action-icon" style="background:#E8E0F5">🤖</div>
+        <h4>Ask AI</h4>
+        <p>Treatment questions</p>
+      </button>
+      <button class="action-card" onclick="goTo('parent-timeline')">
+        <div class="action-icon" style="background:var(--grn-light)">📋</div>
+        <h4>Timeline</h4>
+        <p>Treatment milestones</p>
+      </button>
+      <button class="action-card" onclick="goTo('parent-hospitals')">
+        <div class="action-icon" style="background:var(--warn-light)">🏥</div>
+        <h4>Centers</h4>
+        <p>Find or switch centers</p>
+      </button>
+    </div>
+
+    <div class="section-header"><h3>Next Appointment</h3></div>
+    <div class="card card-sm anim-delay-5" style="display:flex;align-items:center;gap:14px">
+      <div style="width:48px;height:48px;border-radius:12px;background:var(--pri-light);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📅</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">Dr. Sharma — Brace Check</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">St. Stephen's Hospital, Delhi</div>
+        <div style="font-size:12px;color:var(--pri);font-weight:600;margin-top:4px">Dec 12, 2026 — 10:30 AM</div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="goTo('parent-dashboard')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1a1 1 0 00.7-1.7l-9-9a1 1 0 00-1.4 0l-9 9A1 1 0 003 13z"/></svg>Home</button>
+      <button class="nav-item" onclick="goTo('parent-capture')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>Capture</button>
+      <button class="nav-item" onclick="goTo('parent-chat')"><div class="nav-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div>AI Help</button>
+      <button class="nav-item" onclick="goTo('parent-timeline')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/></svg>Journey</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PARENT: PHOTO CAPTURE ═══════════════════════ -->
+  <div class="screen" id="parent-capture">
+    <div class="status-bar"><span>9:41</span><span>🔋</span></div>
+    <div class="header">
+      <button class="back-btn" onclick="goTo('parent-dashboard')">←</button>
+      <div><h1>Daily Photo</h1><div class="header-sub">Day 42 of bracing</div></div>
+    </div>
+    <div class="camera-area">
+      <div class="foot-overlay">🦶</div>
+      <div class="camera-guide">Align your child's foot<br>within the <strong>guide frame</strong><br><br><span style="font-size:11px">Both feet, sole facing camera</span></div>
+    </div>
+    <button class="capture-btn" onclick="capturePhoto()"></button>
+    <div class="capture-tips">
+      <strong>📌 Tips for a good photo</strong>
+      Good lighting, both feet visible, sole facing camera. Photos help doctors track progress remotely and catch issues early.
+    </div>
+    <div class="photo-history">
+      <h3>Recent Photos</h3>
+      <div class="photo-grid">
+        <div class="photo-thumb has-photo"><span class="check">✓</span><span>Dec 6</span></div>
+        <div class="photo-thumb has-photo"><span class="check">✓</span><span>Dec 5</span></div>
+        <div class="photo-thumb"><span class="miss">✗</span><span>Dec 4</span></div>
+        <div class="photo-thumb has-photo"><span class="check">✓</span><span>Dec 3</span></div>
+        <div class="photo-thumb has-photo"><span class="check">✓</span><span>Dec 2</span></div>
+        <div class="photo-thumb has-photo"><span class="check">✓</span><span>Dec 1</span></div>
+        <div class="photo-thumb has-photo"><span class="check">✓</span><span>Nov 30</span></div>
+        <div class="photo-thumb has-photo"><span class="check">✓</span><span>Nov 29</span></div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ═══════════════════════ PARENT: AI CHAT ═══════════════════════ -->
+  <div class="screen chat-screen" id="parent-chat">
+    <div class="status-bar" style="background:var(--bg)"><span>9:41</span><span>🔋</span></div>
+    <div class="header">
+      <button class="back-btn" onclick="goTo('parent-dashboard')">←</button>
+      <div>
+        <h1 style="font-size:18px">PairedSteps AI</h1>
+        <div class="header-sub">Trained by clubfoot specialists</div>
+      </div>
+      <span class="tag tag-green" style="margin-left:auto">Doctor-verified</span>
+    </div>
+    <div class="quick-qs">
+      <button class="quick-q" onclick="askQuestion('How long does bracing take?')">How long is bracing?</button>
+      <button class="quick-q" onclick="askQuestion('Is it normal for the foot to look red?')">Red foot — normal?</button>
+      <button class="quick-q" onclick="askQuestion('Can my child walk with the brace?')">Walking with brace?</button>
+      <button class="quick-q" onclick="askQuestion('What if we miss a few days?')">Missed days?</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg bot">
+        <div class="bot-name"><span>🤖</span> PairedSteps AI</div>
+        Hello Meera! I'm here to help with any questions about Arjun's clubfoot treatment. My answers come from Dr. Sharma's clinical experience at St. Stephen's Hospital — not generic internet sources.
+        <div class="source-tag">✓ Doctor-verified knowledge base</div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <input class="chat-input" id="chatInput" type="text" placeholder="Ask about treatment..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PARENT: TIMELINE ═══════════════════════ -->
+  <div class="screen" id="parent-timeline">
+    <div class="status-bar" style="background:var(--bg)"><span>9:41</span><span>🔋</span></div>
+    <div class="header">
+      <button class="back-btn" onclick="goTo('parent-dashboard')">←</button>
+      <div><h1>Treatment Journey</h1><div class="header-sub">Arjun's complete timeline</div></div>
+    </div>
+    <div class="flow-indicator">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      <span>Records are centrally managed — treatment continues at <strong>any registered center</strong></span>
+    </div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot done">✓</div><div class="tl-content"><h4>🔍 Pre-birth Detection</h4><p>Clubfoot detected during 20-week ultrasonography at AIIMS. Data entered into PairedSteps system.</p><div class="tl-date">Apr 15, 2026</div></div></div>
+      <div class="tl-item"><div class="tl-dot done">✓</div><div class="tl-content"><h4>🏥 Center Assignment</h4><p>Referred to St. Stephen's Hospital, Delhi. Dr. Sharma assigned as primary physician.</p><div class="tl-date">Jul 28, 2026</div></div></div>
+      <div class="tl-item"><div class="tl-dot done">✓</div><div class="tl-content"><h4>🩹 Casting Phase (5 casts)</h4><p>Weekly serial casting using Ponseti method. All 5 casts completed. Good correction observed.</p><div class="tl-date">Aug 4 — Sep 1, 2026</div></div></div>
+      <div class="tl-item"><div class="tl-dot done">✓</div><div class="tl-content"><h4>✂️ Tenotomy</h4><p>Percutaneous Achilles tenotomy performed. 3-week cast applied post-procedure.</p><div class="tl-date">Sep 8, 2026</div></div></div>
+      <div class="tl-item"><div class="tl-dot current">●</div><div class="tl-content active"><h4>👟 Bracing Phase (ongoing)</h4><p>Foot abduction brace — 23 hrs/day for first 3 months, then nighttime only. Week 12 of 20.</p><div class="tl-date">Sep 29, 2026 — present</div><div style="margin-top:8px"><div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:60%;height:100%;background:var(--pri);border-radius:3px"></div></div><div style="font-size:11px;color:var(--muted);margin-top:4px">60% complete — 8 weeks remaining</div></div></div></div>
+      <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-content" style="opacity:0.6"><h4>🌙 Night Bracing</h4><p>Transition to nighttime-only bracing (12 hrs) until age 4–5.</p><div class="tl-date">Expected: Feb 2027</div></div></div>
+      <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-content" style="opacity:0.5"><h4>🎉 Treatment Complete</h4><p>Full correction achieved. Annual follow-ups until skeletal maturity.</p><div class="tl-date">Expected: 2031</div></div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PARENT: HOSPITALS ═══════════════════════ -->
+  <div class="screen" id="parent-hospitals">
+    <div class="status-bar" style="background:var(--bg)"><span>9:41</span><span>🔋</span></div>
+    <div class="header">
+      <button class="back-btn" onclick="goTo('parent-dashboard')">←</button>
+      <div><h1>Treatment Centers</h1><div class="header-sub">Switch or find nearby centers</div></div>
+    </div>
+    <div class="flow-indicator">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      <span>All records are <strong>centrally managed</strong> — no document transfer needed</span>
+    </div>
+    <div class="section-header"><h3>Current Center</h3></div>
+    <div class="hospital-card current">
+      <div class="hosp-icon" style="background:var(--grn-light)">🏥</div>
+      <div class="hosp-info"><h4>St. Stephen's Hospital</h4><p>Tis Hazari, Delhi — Dr. Sharma</p><p style="margin-top:4px;font-size:11px;color:var(--grn)">12 visits completed · Next: Dec 12</p><span class="hosp-badge active">● Active</span></div>
+    </div>
+    <div class="section-header"><h3>Nearby Cure India Centers</h3></div>
+    <div class="hospital-card" onclick="showTransfer(this)">
+      <div class="hosp-icon" style="background:var(--pri-light)">🏥</div>
+      <div class="hosp-info"><h4>Safdarjung Hospital</h4><p>AIIMS area, New Delhi — Dr. Gupta</p><p style="margin-top:4px;font-size:11px;color:var(--muted)">8.2 km away · Ponseti certified</p><span class="hosp-badge avail">Available</span></div>
+    </div>
+    <div class="hospital-card" onclick="showTransfer(this)">
+      <div class="hosp-icon" style="background:var(--pri-light)">🏥</div>
+      <div class="hosp-info"><h4>LNJP Hospital</h4><p>Delhi Gate, Delhi — Dr. Verma</p><p style="margin-top:4px;font-size:11px;color:var(--muted)">5.6 km away · Ponseti certified</p><span class="hosp-badge avail">Available</span></div>
+    </div>
+    <div class="hospital-card" onclick="showTransfer(this)">
+      <div class="hosp-icon" style="background:var(--pri-light)">🏥</div>
+      <div class="hosp-info"><h4>MMG District Hospital</h4><p>Ghaziabad, UP — Dr. Khan</p><p style="margin-top:4px;font-size:11px;color:var(--muted)">22 km · Cure India partner</p><span class="hosp-badge avail">Available</span></div>
+    </div>
+    <div class="transfer-box" id="transferBox" style="display:none">
+      <h3>🔄 Request Transfer</h3>
+      <p>Your child's complete medical records, treatment history, and photo timeline will be instantly available at the new center. No paperwork needed.</p>
+      <button class="transfer-btn" onclick="confirmTransfer()">Request Transfer to This Center</button>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ═══════════════════════ COUNSELOR: DASHBOARD ═══════════════════════ -->
+  <div class="screen" id="counselor-dashboard">
+    <div class="status-bar" style="background:var(--bg)"><span>9:41</span><span>🔋</span></div>
+    <button class="logout-btn" onclick="logout()">⏻ Logout</button>
+
+    <div class="dash-greeting anim-delay-1" style="padding-right:90px">
+      <h2>Counselor Panel</h2>
+      <p>Priya Mehta · St. Stephen's Hospital</p>
+    </div>
+
+    <div class="tab-bar anim-delay-2">
+      <button class="tab-item active" onclick="switchTab('counselor',this,'c-alerts')">Alerts</button>
+      <button class="tab-item" onclick="switchTab('counselor',this,'c-patients')">Patients</button>
+      <button class="tab-item" onclick="switchTab('counselor',this,'c-reports')">Reports</button>
+    </div>
+
+    <!-- Tab: Alerts -->
+    <div class="tab-content active" id="c-alerts">
+      <div class="card card-sm anim-delay-2" style="display:flex;gap:12px;align-items:center;background:var(--navy);color:#fff">
+        <div style="font-size:28px">📊</div>
+        <div><div style="font-size:22px;font-weight:800">226</div><div style="font-size:11px;opacity:0.7">Total</div></div>
+        <div style="margin-left:16px"><div style="font-size:22px;font-weight:800;color:#FF8080">12</div><div style="font-size:11px;opacity:0.7">At Risk</div></div>
+        <div style="margin-left:16px"><div style="font-size:22px;font-weight:800;color:#80E8A0">114</div><div style="font-size:11px;opacity:0.7">On Track</div></div>
+      </div>
+
+      <div class="section-header"><h3>⚠️ Missed Photo Alerts</h3><span class="tag tag-red">3 new</span></div>
+
+      <div class="patient-alert-card">
+        <div class="pac-header"><h4>Ravi Kumar (Child: Priya)</h4><span class="pac-sev high">HIGH</span></div>
+        <div class="pac-detail"><strong>5 consecutive photos missed</strong> · Last photo: Nov 30<br>Phase: Bracing (Week 8) · Center: St. Stephen's<br>Phone: +91 98XXX XXXXX · Zone: NW Delhi</div>
+        <div class="pac-actions"><button class="pac-btn call" onclick="showSuccess('Call Initiated','Connecting to Ravi Kumar...')">📞 Call</button><button class="pac-btn msg" onclick="showSuccess('SMS Sent','Reminder sent to Ravi Kumar')">💬 SMS</button><button class="pac-btn view" onclick="goTo('counselor-patient-detail')">👁 View</button></div>
+      </div>
+
+      <div class="patient-alert-card">
+        <div class="pac-header"><h4>Sunita Devi (Child: Aarav)</h4><span class="pac-sev high">HIGH</span></div>
+        <div class="pac-detail"><strong>4 photos missed</strong> · Last photo: Dec 1<br>Phase: Bracing (Week 3) · Center: St. Stephen's<br>Phone: +91 97XXX XXXXX · Zone: Ghaziabad, UP</div>
+        <div class="pac-actions"><button class="pac-btn call" onclick="showSuccess('Call Initiated','Connecting to Sunita Devi...')">📞 Call</button><button class="pac-btn msg" onclick="showSuccess('SMS Sent','Reminder sent to Sunita Devi')">💬 SMS</button><button class="pac-btn view">👁 View</button></div>
+      </div>
+
+      <div class="patient-alert-card moderate">
+        <div class="pac-header"><h4>Anjali Singh (Child: Dev)</h4><span class="pac-sev med">MODERATE</span></div>
+        <div class="pac-detail"><strong>3 photos missed</strong> · Last photo: Dec 3<br>Phase: Bracing (Week 14) · Center: Safdarjung<br>Phone: +91 99XXX XXXXX · Zone: East Delhi</div>
+        <div class="pac-actions"><button class="pac-btn call" onclick="showSuccess('Call Initiated','Connecting to Anjali Singh...')">📞 Call</button><button class="pac-btn msg" onclick="showSuccess('SMS Sent','Reminder sent to Anjali Singh')">💬 SMS</button><button class="pac-btn view">👁 View</button></div>
+      </div>
+
+      <div class="section-header"><h3>📈 Today's Stats</h3></div>
+      <div class="stats-row anim-delay-3">
+        <div class="stat-card"><div class="stat-num" style="color:var(--grn)">89%</div><div class="stat-label">Compliance</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--pri)">7</div><div class="stat-label">Calls Made</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--navy)">2</div><div class="stat-label">Re-engaged</div></div>
+      </div>
+    </div>
+
+    <!-- Tab: Patients -->
+    <div class="tab-content" id="c-patients">
+      <div style="padding:0 20px 10px"><input class="form-input" placeholder="🔍 Search patients..." style="padding:12px 16px;font-size:13px"></div>
+
+      <div class="patient-row" onclick="goTo('counselor-patient-detail')">
+        <div class="patient-avatar" style="background:var(--danger)">RK</div>
+        <div class="patient-row-info"><h4>Ravi Kumar <span style="font-weight:400;color:var(--muted);font-size:12px">· Child: Priya</span></h4><p>Bracing Week 8 · 5 photos missed</p></div>
+        <span class="patient-status" style="background:#FFE8E8;color:var(--danger)">At Risk</span>
+      </div>
+      <div class="patient-row">
+        <div class="patient-avatar" style="background:var(--warn)">SD</div>
+        <div class="patient-row-info"><h4>Sunita Devi <span style="font-weight:400;color:var(--muted);font-size:12px">· Child: Aarav</span></h4><p>Bracing Week 3 · 4 photos missed</p></div>
+        <span class="patient-status" style="background:var(--warn-light);color:#B8860B">At Risk</span>
+      </div>
+      <div class="patient-row">
+        <div class="patient-avatar" style="background:var(--grn)">MK</div>
+        <div class="patient-row-info"><h4>Meera Kapoor <span style="font-weight:400;color:var(--muted);font-size:12px">· Child: Arjun</span></h4><p>Bracing Week 12 · On track</p></div>
+        <span class="patient-status" style="background:var(--grn-light);color:var(--grn)">Active</span>
+      </div>
+      <div class="patient-row">
+        <div class="patient-avatar" style="background:var(--grn)">AS</div>
+        <div class="patient-row-info"><h4>Amit Sharma <span style="font-weight:400;color:var(--muted);font-size:12px">· Child: Riya</span></h4><p>Casting Phase · Cast 3 of 5</p></div>
+        <span class="patient-status" style="background:var(--grn-light);color:var(--grn)">Active</span>
+      </div>
+      <div class="patient-row">
+        <div class="patient-avatar" style="background:var(--grn)">PV</div>
+        <div class="patient-row-info"><h4>Pooja Verma <span style="font-weight:400;color:var(--muted);font-size:12px">· Child: Kabir</span></h4><p>Night bracing · On track</p></div>
+        <span class="patient-status" style="background:var(--grn-light);color:var(--grn)">Active</span>
+      </div>
+      <div class="patient-row">
+        <div class="patient-avatar" style="background:#ccc">NR</div>
+        <div class="patient-row-info"><h4>Neha Rao <span style="font-weight:400;color:var(--muted);font-size:12px">· Child: Tanvi</span></h4><p>Lost contact · Last seen: Oct 15</p></div>
+        <span class="patient-status" style="background:#FFE8E8;color:var(--danger)">Lost</span>
+      </div>
+    </div>
+
+    <!-- Tab: Reports -->
+    <div class="tab-content" id="c-reports">
+      <div class="metric-card">
+        <h4>Weekly Photo Compliance</h4>
+        <div class="bar-chart">
+          <div class="bar-col"><div class="bar" style="height:72%;background:var(--grn)"></div><div class="bar-label">W1</div></div>
+          <div class="bar-col"><div class="bar" style="height:85%;background:var(--grn)"></div><div class="bar-label">W2</div></div>
+          <div class="bar-col"><div class="bar" style="height:78%;background:var(--grn)"></div><div class="bar-label">W3</div></div>
+          <div class="bar-col"><div class="bar" style="height:65%;background:var(--warn)"></div><div class="bar-label">W4</div></div>
+          <div class="bar-col"><div class="bar" style="height:89%;background:var(--grn)"></div><div class="bar-label">W5</div></div>
+          <div class="bar-col"><div class="bar" style="height:82%;background:var(--grn)"></div><div class="bar-label">W6</div></div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" style="color:var(--pri)">49%</div><div class="stat-label">Drop-out Rate</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--warn)">63%</div><div class="stat-label">Drop in Bracing</div></div>
+      </div>
+      <div class="metric-card">
+        <h4>Drop-out by Treatment Phase</h4>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Casting</span><span style="font-weight:700">22%</span></div><div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="width:22%;height:100%;background:var(--grn);border-radius:4px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Tenotomy</span><span style="font-weight:700">15%</span></div><div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="width:15%;height:100%;background:var(--warn);border-radius:4px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="font-weight:600;color:var(--danger)">Bracing</span><span style="font-weight:700;color:var(--danger)">63%</span></div><div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="width:63%;height:100%;background:var(--danger);border-radius:4px"></div></div></div>
+        </div>
+      </div>
+      <div class="card card-sm" style="font-size:12px;color:var(--muted);line-height:1.6">
+        <strong style="color:var(--text);display:block;margin-bottom:4px">📊 Key Insight</strong>
+        77% of drop-outs are "lost contact" — not informed refusal. 54% drop after just 1 bracing session. The 3+ missed photo alert system is designed to catch these families before they disappear.
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab('counselor',document.querySelector('#counselor-dashboard .tab-item:nth-child(1)'),'c-alerts')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</button>
+      <button class="nav-item" onclick="switchTab('counselor',document.querySelector('#counselor-dashboard .tab-item:nth-child(2)'),'c-patients')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Patients</button>
+      <button class="nav-item" onclick="switchTab('counselor',document.querySelector('#counselor-dashboard .tab-item:nth-child(3)'),'c-reports')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Reports</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ COUNSELOR: PATIENT DETAIL ═══════════════════════ -->
+  <div class="screen" id="counselor-patient-detail">
+    <div class="status-bar" style="background:var(--bg)"><span>9:41</span><span>🔋</span></div>
+    <div class="header">
+      <button class="back-btn" onclick="goTo('counselor-dashboard')">←</button>
+      <div><h1 style="font-size:18px">Patient Detail</h1><div class="header-sub">Ravi Kumar · Child: Priya</div></div>
+    </div>
+
+    <div class="card" style="border-left:4px solid var(--danger)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span class="pac-sev high">HIGH RISK</span>
+        <span style="font-size:12px;color:var(--muted)">ID: PS-2026-0847</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+        <div><span style="color:var(--muted)">Phase:</span> <strong>Bracing (Week 8)</strong></div>
+        <div><span style="color:var(--muted)">Center:</span> <strong>St. Stephen's</strong></div>
+        <div><span style="color:var(--muted)">Doctor:</span> <strong>Dr. Sharma</strong></div>
+        <div><span style="color:var(--muted)">Diagnosis:</span> <strong>Bilateral</strong></div>
+        <div><span style="color:var(--muted)">Zone:</span> <strong>NW Delhi</strong></div>
+        <div><span style="color:var(--muted)">Enrolled:</span> <strong>Aug 12, 2026</strong></div>
+      </div>
+    </div>
+
+    <div class="section-header"><h3>Photo Compliance</h3><span class="tag tag-red">26%</span></div>
+    <div class="card card-sm">
+      <div class="streak-row" style="margin:0">
+        <div class="streak-day missed"><span class="streak-icon">✗</span><span>M</span></div>
+        <div class="streak-day missed"><span class="streak-icon">✗</span><span>T</span></div>
+        <div class="streak-day missed"><span class="streak-icon">✗</span><span>W</span></div>
+        <div class="streak-day missed"><span class="streak-icon">✗</span><span>T</span></div>
+        <div class="streak-day missed"><span class="streak-icon">✗</span><span>F</span></div>
+        <div class="streak-day today"><span class="streak-icon">·</span><span>S</span></div>
+        <div class="streak-day future"><span class="streak-icon">·</span><span>S</span></div>
+      </div>
+    </div>
+
+    <div class="section-header"><h3>Contact Log</h3></div>
+    <div class="card card-sm" style="font-size:12px;line-height:1.6">
+      <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+        <span style="color:var(--pri);font-weight:700;flex-shrink:0">Dec 5</span>
+        <div><strong>SMS sent</strong> — Automated photo reminder. No response.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+        <span style="color:var(--pri);font-weight:700;flex-shrink:0">Dec 3</span>
+        <div><strong>Call attempt</strong> — Phone switched off. Will retry.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <span style="color:var(--pri);font-weight:700;flex-shrink:0">Nov 30</span>
+        <div><strong>Call connected</strong> — Father said child is fine, brace usage inconsistent. Counselled on importance. <span class="tag tag-orange" style="margin-left:4px">Follow-up</span></div>
+      </div>
+    </div>
+
+    <div style="padding:14px 20px;display:flex;gap:10px">
+      <button class="pac-btn call" style="flex:1;padding:14px;font-size:14px" onclick="showSuccess('Calling...','Connecting to Ravi Kumar')">📞 Call Now</button>
+      <button class="pac-btn msg" style="flex:1;padding:14px;font-size:14px" onclick="showSuccess('SMS Sent','Photo reminder sent')">💬 Send SMS</button>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ═══════════════════════ CENTER: DASHBOARD ═══════════════════════ -->
+  <div class="screen" id="center-dashboard">
+    <div class="status-bar" style="background:var(--bg)"><span>9:41</span><span>🔋</span></div>
+    <button class="logout-btn" onclick="logout()">⏻ Logout</button>
+
+    <div class="dash-greeting anim-delay-1" style="padding-right:90px">
+      <h2>St. Stephen's Hospital</h2>
+      <p>Center Admin · Cure India Network</p>
+    </div>
+
+    <div class="tab-bar anim-delay-2">
+      <button class="tab-item active" onclick="switchTab('center',this,'ct-overview')">Overview</button>
+      <button class="tab-item" onclick="switchTab('center',this,'ct-registry')">Registry</button>
+      <button class="tab-item" onclick="switchTab('center',this,'ct-referrals')">Referrals</button>
+    </div>
+
+    <!-- Tab: Overview -->
+    <div class="tab-content active" id="ct-overview">
+      <div class="stats-row anim-delay-2">
+        <div class="stat-card"><div class="stat-num" style="color:var(--navy)">226</div><div class="stat-label">Total Patients</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--grn)">114</div><div class="stat-label">Active</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--danger)">111</div><div class="stat-label">Dropped Out</div></div>
+      </div>
+
+      <div class="metric-card anim-delay-3">
+        <h4>Patients by Treatment Phase</h4>
+        <div class="bar-chart">
+          <div class="bar-col"><div class="bar" style="height:35%;background:var(--pri)"></div><div class="bar-label">Casting</div></div>
+          <div class="bar-col"><div class="bar" style="height:15%;background:var(--warn)"></div><div class="bar-label">Tenotomy</div></div>
+          <div class="bar-col"><div class="bar" style="height:90%;background:var(--grn)"></div><div class="bar-label">Bracing</div></div>
+          <div class="bar-col"><div class="bar" style="height:40%;background:var(--navy)"></div><div class="bar-label">Night</div></div>
+          <div class="bar-col"><div class="bar" style="height:20%;background:#A7BEAE"></div><div class="bar-label">Done</div></div>
+        </div>
+      </div>
+
+      <div class="stats-row anim-delay-4">
+        <div class="stat-card"><div class="stat-num" style="color:var(--pri)">49%</div><div class="stat-label">Drop-out Rate</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--warn)">77%</div><div class="stat-label">Lost Contact</div></div>
+      </div>
+
+      <div class="metric-card">
+        <h4>Drop-out by Geography</h4>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Delhi</span><span style="font-weight:700">42.4%</span></div><div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="width:42.4%;height:100%;background:var(--grn);border-radius:4px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Uttar Pradesh</span><span style="font-weight:700;color:var(--warn)">56.6%</span></div><div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="width:56.6%;height:100%;background:var(--warn);border-radius:4px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Haryana</span><span style="font-weight:700;color:var(--danger)">61.5%</span></div><div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="width:61.5%;height:100%;background:var(--danger);border-radius:4px"></div></div></div>
+        </div>
+      </div>
+
+      <div class="card card-sm" style="font-size:12px;color:var(--muted);line-height:1.6">
+        <strong style="color:var(--text);display:block;margin-bottom:4px">🎯 Action Item</strong>
+        Patients enrolling after age 2 show 65.2% drop-out vs 38.9% for 0–3 months. Prioritize early detection outreach in Haryana and UP.
+      </div>
+    </div>
+
+    <!-- Tab: Registry -->
+    <div class="tab-content" id="ct-registry">
+      <div style="padding:0 20px 10px"><input class="form-input" placeholder="🔍 Search patient registry..." style="padding:12px 16px;font-size:13px"></div>
+
+      <div class="section-header"><h3>Recent Registrations</h3></div>
+      <div class="patient-row">
+        <div class="patient-avatar" style="background:var(--pri)">NK</div>
+        <div class="patient-row-info"><h4>Neelam Kumari</h4><p>Child: Harsh · Registered: Dec 5 · Pre-birth detection</p></div>
+        <span class="patient-status" style="background:var(--pri-light);color:var(--pri)">New</span>
+      </div>
+      <div class="patient-row">
+        <div class="patient-avatar" style="background:var(--grn)">RJ</div>
+        <div class="patient-row-info"><h4>Rahul Jain</h4><p>Child: Ananya · Casting Phase · Cast 2 of 5</p></div>
+        <span class="patient-status" style="background:var(--grn-light);color:var(--grn)">Active</span>
+      </div>
+      <div class="patient-row">
+        <div class="patient-avatar" style="background:var(--grn)">MK</div>
+        <div class="patient-row-info"><h4>Meera Kapoor</h4><p>Child: Arjun · Bracing Week 12 · Compliant</p></div>
+        <span class="patient-status" style="background:var(--grn-light);color:var(--grn)">Active</span>
+      </div>
+      <div class="patient-row">
+        <div class="patient-avatar" style="background:var(--warn)">SD</div>
+        <div class="patient-row-info"><h4>Sunita Devi</h4><p>Child: Aarav · Bracing Week 3 · Non-compliant</p></div>
+        <span class="patient-status" style="background:var(--warn-light);color:#B8860B">Warning</span>
+      </div>
+      <div class="patient-row">
+        <div class="patient-avatar" style="background:#ccc">FK</div>
+        <div class="patient-row-info"><h4>Fatima Khan</h4><p>Child: Zara · Last visit: Sep 20 · Lost contact</p></div>
+        <span class="patient-status" style="background:#FFE8E8;color:var(--danger)">Lost</span>
+      </div>
+
+      <div style="padding:14px 20px">
+        <button class="form-submit" onclick="goTo('center-newpatient')" style="background:var(--pri)">+ Register New Patient</button>
+      </div>
+    </div>
+
+    <!-- Tab: Referrals -->
+    <div class="tab-content" id="ct-referrals">
+      <div class="section-header"><h3>Incoming Transfers</h3><span class="tag tag-orange">2 pending</span></div>
+
+      <div class="patient-alert-card moderate" style="border-left-color:var(--pri)">
+        <div class="pac-header"><h4>Transfer from LNJP Hospital</h4><span class="tag tag-orange">Pending</span></div>
+        <div class="pac-detail"><strong>Patient: Kamla Devi · Child: Rohit</strong><br>Phase: Bracing (Week 6) · Reason: Family relocated to NW Delhi<br>Records: Complete · Photos: 42 uploaded</div>
+        <div class="pac-actions" style="margin-top:12px"><button class="pac-btn call" style="background:var(--grn)" onclick="showSuccess('Transfer Accepted','Patient records now available in your system')">✓ Accept</button><button class="pac-btn msg" style="background:var(--pri-light);color:var(--pri)">📋 Review Records</button></div>
+      </div>
+
+      <div class="patient-alert-card moderate" style="border-left-color:var(--pri)">
+        <div class="pac-header"><h4>Transfer from MMG Ghaziabad</h4><span class="tag tag-orange">Pending</span></div>
+        <div class="pac-detail"><strong>Patient: Deepak Yadav · Child: Aryan</strong><br>Phase: Casting (Cast 3) · Reason: Seeking specialist care<br>Records: Complete · Photos: 18 uploaded</div>
+        <div class="pac-actions" style="margin-top:12px"><button class="pac-btn call" style="background:var(--grn)" onclick="showSuccess('Transfer Accepted','Patient records now available')">✓ Accept</button><button class="pac-btn msg" style="background:var(--pri-light);color:var(--pri)">📋 Review Records</button></div>
+      </div>
+
+      <div class="section-header"><h3>Outgoing Transfers</h3></div>
+      <div class="card card-sm" style="font-size:12px;color:var(--muted);line-height:1.6">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px"><strong style="color:var(--text)">Reema Patel → Safdarjung</strong><span class="tag tag-green">Completed</span></div>
+        Transferred Nov 28 · Records synced · 36 photos transferred
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab('center',document.querySelector('#center-dashboard .tab-item:nth-child(1)'),'ct-overview')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1a1 1 0 00.7-1.7l-9-9a1 1 0 00-1.4 0l-9 9A1 1 0 003 13z"/></svg>Overview</button>
+      <button class="nav-item" onclick="switchTab('center',document.querySelector('#center-dashboard .tab-item:nth-child(2)'),'ct-registry')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/></svg>Registry</button>
+      <button class="nav-item" onclick="switchTab('center',document.querySelector('#center-dashboard .tab-item:nth-child(3)'),'ct-referrals')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>Referrals</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ CENTER: NEW PATIENT ═══════════════════════ -->
+  <div class="screen" id="center-newpatient">
+    <div class="status-bar" style="background:var(--bg)"><span>9:41</span><span>🔋</span></div>
+    <div class="header">
+      <button class="back-btn" onclick="goTo('center-dashboard')">←</button>
+      <div><h1 style="font-size:18px">New Detection Entry</h1><div class="header-sub">Pre-birth or post-birth registration</div></div>
+    </div>
+    <div class="detect-info">
+      <strong>🔗 Centralized Registration</strong>
+      This entry will be shared with Cure India's national network. The nearest treatment center will be automatically assigned.
+    </div>
+    <div class="detect-form">
+      <div class="form-group"><label>Detection Stage</label><select class="form-input"><option>Pre-birth (Ultrasonography)</option><option>Post-birth (Clinical)</option></select></div>
+      <div class="form-row"><div class="form-group"><label>Mother's Name</label><input class="form-input" placeholder="Full name"></div><div class="form-group"><label>Father's Name</label><input class="form-input" placeholder="Full name"></div></div>
+      <div class="form-group"><label>Phone Number</label><input class="form-input" placeholder="+91"></div>
+      <div class="form-row"><div class="form-group"><label>State</label><select class="form-input"><option>Delhi</option><option>Uttar Pradesh</option><option>Haryana</option><option>Other</option></select></div><div class="form-group"><label>City / District</label><input class="form-input" placeholder="City"></div></div>
+      <div class="form-group"><label>Diagnosis</label><select class="form-input"><option>Bilateral Clubfoot</option><option>Right Clubfoot</option><option>Left Clubfoot</option><option>Other / Complex</option></select></div>
+      <div class="form-group"><label>Expected Delivery / Child DOB</label><input class="form-input" type="date"></div>
+      <div class="form-group"><label>Detection Center</label><input class="form-input" placeholder="Hospital / Clinic name" value="St. Stephen's Hospital"></div>
+      <div class="form-group"><label>Referring Doctor</label><input class="form-input" placeholder="Doctor's name"></div>
+      <div class="form-group"><label>Notes</label><textarea class="form-input" rows="3" placeholder="Additional clinical notes..."></textarea></div>
+      <button class="form-submit" onclick="submitDetection()">Register Patient & Notify Network</button>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ═══════════════════════ LEGACY: DETECTION (from login) ═══════════════════════ -->
+  <div class="screen" id="detection">
+    <div class="status-bar" style="background:var(--bg)"><span>9:41</span><span>🔋</span></div>
+    <div class="header">
+      <button class="back-btn" onclick="goTo('login')">←</button>
+      <div><h1 style="font-size:18px">New Patient Registration</h1><div class="header-sub">Pre-birth or post-birth</div></div>
+    </div>
+    <div class="detect-info">
+      <strong>🔗 Centralized Registration</strong>
+      This entry will be shared with Cure India's national network. The nearest treatment center will be automatically assigned.
+    </div>
+    <div class="detect-form">
+      <div class="form-group"><label>Detection Stage</label><select class="form-input"><option>Pre-birth (Ultrasonography)</option><option>Post-birth (Clinical)</option></select></div>
+      <div class="form-row"><div class="form-group"><label>Mother's Name</label><input class="form-input" placeholder="Full name"></div><div class="form-group"><label>Father's Name</label><input class="form-input" placeholder="Full name"></div></div>
+      <div class="form-group"><label>Phone Number</label><input class="form-input" placeholder="+91"></div>
+      <div class="form-row"><div class="form-group"><label>State</label><select class="form-input"><option>Delhi</option><option>Uttar Pradesh</option><option>Haryana</option><option>Other</option></select></div><div class="form-group"><label>City / District</label><input class="form-input" placeholder="City"></div></div>
+      <div class="form-group"><label>Diagnosis</label><select class="form-input"><option>Bilateral Clubfoot</option><option>Right Clubfoot</option><option>Left Clubfoot</option><option>Other / Complex</option></select></div>
+      <div class="form-group"><label>Expected Delivery / Child DOB</label><input class="form-input" type="date"></div>
+      <div class="form-group"><label>Detection Center</label><input class="form-input" placeholder="Hospital / Clinic name"></div>
+      <div class="form-group"><label>Referring Doctor</label><input class="form-input" placeholder="Doctor's name"></div>
+      <div class="form-group"><label>Notes</label><textarea class="form-input" rows="3" placeholder="Additional clinical notes..."></textarea></div>
+      <button class="form-submit" onclick="submitDetection()">Register Patient & Notify Network</button>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ═══════════════════════ SUCCESS OVERLAY ═══════════════════════ -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-check">✓</div>
+    <h2 id="successTitle">Success!</h2>
+    <p id="successMsg">Action completed successfully.</p>
+  </div>
+
+</div>
+
+<script>
+let currentScreen = 'splash';
+let selectedRole = 'parent';
+
+function goTo(id) {
+  const current = document.getElementById(currentScreen);
+  const next = document.getElementById(id);
+  if (!current || !next || currentScreen === id) return;
+
+  current.classList.remove('active');
+  current.classList.add('slide-left');
+  setTimeout(() => current.classList.remove('slide-left'), 400);
+
+  next.scrollTop = 0;
+  next.classList.add('active');
+  currentScreen = id;
+
+  // Update bottom nav active states for the current screen's nav
+  const navContainer = next.querySelector('.bottom-nav');
+  if (navContainer) {
+    const navItems = navContainer.querySelectorAll('.nav-item');
+    // Reset and find matching
+    navItems.forEach((n, i) => {
+      n.classList.remove('active');
+      if (i === 0) n.classList.add('active'); // default first
+    });
+  }
+}
+
+function selectRole(el, role) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedRole = role;
+}
+
+function handleLogin() {
+  if (selectedRole === 'parent') goTo('parent-dashboard');
+  else if (selectedRole === 'counselor') goTo('counselor-dashboard');
+  else goTo('center-dashboard');
+}
+
+function logout() {
+  // Reset to login
+  const current = document.getElementById(currentScreen);
+  if (current) {
+    current.classList.remove('active');
+  }
+  currentScreen = 'login';
+  document.getElementById('login').classList.add('active');
+  document.getElementById('login').scrollTop = 0;
+}
+
+function capturePhoto() {
+  showSuccess('Photo Uploaded!', 'Great work! Day 42 photo recorded. Dr. Sharma will review it during the next check-in.');
+}
+
+function showSuccess(title, msg) {
+  document.getElementById('successTitle').textContent = title;
+  document.getElementById('successMsg').textContent = msg;
+  document.getElementById('successOverlay').classList.add('show');
+  setTimeout(() => document.getElementById('successOverlay').classList.remove('show'), 2200);
+}
+
+function showTransfer(card) {
+  document.getElementById('transferBox').style.display = 'block';
+  document.getElementById('transferBox').scrollIntoView({ behavior: 'smooth' });
+}
+
+function confirmTransfer() {
+  showSuccess('Transfer Requested!', 'The new center has been notified. Your records will be available instantly.');
+  setTimeout(() => document.getElementById('transferBox').style.display = 'none', 2300);
+}
+
+function submitDetection() {
+  showSuccess('Patient Registered!', 'Cure India network notified. Nearest center will be assigned within 24 hours.');
+}
+
+// Tab switching
+function switchTab(dashboardType, clickedTab, targetId) {
+  // Find parent dashboard
+  const dashboard = document.getElementById(dashboardType + '-dashboard');
+  if (!dashboard) return;
+
+  // Update tab bar
+  dashboard.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  if (clickedTab) clickedTab.classList.add('active');
+
+  // Update tab content
+  dashboard.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+  const target = document.getElementById(targetId);
+  if (target) target.classList.add('active');
+
+  // Update bottom nav
+  const navItems = dashboard.querySelectorAll('.nav-item');
+  navItems.forEach(n => n.classList.remove('active'));
+  // Map tab to nav index
+  const tabMap = {
+    'c-alerts': 0, 'c-patients': 1, 'c-reports': 2,
+    'ct-overview': 0, 'ct-registry': 1, 'ct-referrals': 2
+  };
+  const idx = tabMap[targetId];
+  if (idx !== undefined && navItems[idx]) navItems[idx].classList.add('active');
+}
+
+// AI Chat
+const aiResponses = {
+  'How long does bracing take?': 'The bracing phase typically lasts 4-5 years total, but it gets much easier after the first 3 months.\n\n<strong>First 3 months:</strong> Brace worn 23 hours/day\n<strong>After that:</strong> Nighttime and nap time only (12-14 hours/day) until age 4-5\n\nArjun is currently in Week 12 — he\'s almost through the most intensive period! The transition to nighttime-only bracing should happen around February 2027.',
+  'Is it normal for the foot to look red?': 'Some redness is normal when the brace is first removed — it\'s caused by pressure. Here\'s what to watch for:\n\n✅ <strong>Normal:</strong> Light pinkness that fades within 20 minutes\n✅ <strong>Normal:</strong> Slight warmth after removing the brace\n\n⚠️ <strong>Call the clinic if:</strong>\n• Redness persists longer than 30 minutes\n• Blisters or broken skin appear\n• The child seems in persistent pain\n• Swelling that doesn\'t go down\n\nWould you like me to help you document the redness with today\'s photo?',
+  'Can my child walk with the brace?': 'The foot abduction brace (Denis Browne bar) is designed for sleeping and resting — not for walking.\n\nOnce Arjun transitions to nighttime-only bracing (expected Feb 2027), he\'ll be brace-free during the day and can walk, crawl, and play normally.\n\nRight now, during brace-free time (about 1 hour/day), gentle exercises and tummy time are great for development. Dr. Sharma can show you specific exercises at your next visit on Dec 12.',
+  'What if we miss a few days?': '<strong>Consistency matters a lot during bracing.</strong> Here\'s what the research from St. Stephen\'s shows:\n\n• Missing 1-2 days occasionally: Usually manageable, resume immediately\n• Missing 3+ consecutive days: <strong>Risk of relapse increases significantly</strong>\n• Our data shows 54% of patients who drop out do so after just 1 bracing session\n\nIf you\'re struggling with compliance, please reach out — we can connect you with a counselor who can help with practical strategies.\n\n<strong>Don\'t stop treatment silently — we\'re here to help.</strong>',
+};
+
+function askQuestion(q) {
+  const input = document.getElementById('chatInput');
+  input.value = q;
+  sendChat();
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const q = input.value.trim();
+  if (!q) return;
+
+  const container = document.getElementById('chatMessages');
+
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.textContent = q;
+  container.appendChild(userMsg);
+  input.value = '';
+  container.scrollTop = container.scrollHeight;
+
+  setTimeout(() => {
+    const botMsg = document.createElement('div');
+    botMsg.className = 'msg bot';
+    let response = aiResponses[q] || 'That\'s a great question! Based on the clinical guidelines from Dr. Sharma\'s team at St. Stephen\'s Hospital:\n\nClubfoot treatment using the Ponseti method is very effective when followed consistently. The key is to maintain the prescribed bracing schedule and attend all follow-up appointments.\n\nWould you like me to connect you with a counselor for a more detailed discussion?';
+    response = response.replace(/\n/g, '<br>');
+    botMsg.innerHTML = '<div class="bot-name"><span>🤖</span> PairedSteps AI</div>' + response + '<div class="source-tag">✓ Based on St. Stephen\'s clinical data</div>';
+    container.appendChild(botMsg);
+    container.scrollTop = container.scrollHeight;
+  }, 800);
+}
+</script>
+</body>
+</html>
